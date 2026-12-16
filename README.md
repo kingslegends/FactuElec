@@ -32,7 +32,7 @@ Tranche 3 :  50 kWh x 130 F =  6 500 F
                       Total = 23 500 F
 ```
 
-Les tarifs sont des tarifs d'exemple. Pour les changer, il suffit de modifier la liste `BAREME` en haut du fichier `factuelec.py`.
+Les tarifs sont des tarifs d'exemple. Pour les changer, il suffit de modifier les prix dans la fonction `calculer_facture` du fichier `factuelec.py`.
 
 ## Ce que fait le programme
 
@@ -122,33 +122,30 @@ python test_calcul.py
 
 ## Organisation du code
 
-Le fichier `factuelec.py` est découpé en six parties, dans cet ordre :
+Le fichier `factuelec.py` contient huit fonctions, lues dans cet ordre :
 
-1. **Paramètres** : la connexion à la base et le barème.
-2. **Le calcul de la facture** : la fonction `calculer_facture`, le cœur du projet.
-3. **Outils de saisie et d'affichage** : les fonctions qui contrôlent ce que l'utilisateur tape et qui mettent en forme l'affichage.
-4. **Accès à la base de données** : lire, écrire, choisir un client et trier les relevés.
-5. **Les options du menu** : une fonction par option.
-6. **Programme principal** : la connexion, puis la boucle du menu.
+1. **`calculer_facture`** : le calcul par tranches, trois cas (jusqu'à 100 kWh, de 100 à 200 kWh, au-delà de 200 kWh).
+2. **`demander_nombre`** : redemande la saisie tant que ce n'est pas un nombre entier.
+3. **`choisir_client`** : affiche la liste des clients et renvoie le numéro choisi.
+4. **`ajouter_client`** : saisit le nom, le prénom et le téléphone, puis enregistre le client.
+5. **`enregistrer_consommation`** : calcule la facture d'un mois et la range dans la base.
+6. **`voir_historique`** : affiche toutes les factures d'un client, avec le total.
+7. **`voir_bilan`** : classe les clients d'un mois par consommation, avec les totaux.
+8. **`main`** : ouvre la connexion, affiche le menu et appelle la bonne fonction.
 
 ## Les notions du cours utilisées
 
 | Notion | Où on la trouve |
 |---|---|
-| Tableaux et enregistrements | Le barème `BAREME` ; les lignes lues dans la base |
-| Boucle Pour | Parcours des tranches dans `calculer_facture` ; tri ; totaux |
-| Boucle Tant que | Le menu principal (`while choix != 5`) |
-| Boucle Répéter … Jusqu'à | Les saisies contrôlées (`saisir_entier`, `saisir_mois`…) |
-| Conditions | Choix de la tranche, contrôles de saisie, menu |
-| Fonctions | Chaque tâche a sa fonction |
-| Recherche séquentielle | Retrouver un client dans `choisir_client` |
-| Tri par sélection | Le classement dans `trier_par_consommation` |
+| Conditions | Choix de la tranche dans `calculer_facture` ; menu dans `main` |
+| Boucle Tant que | Saisies redemandées (`demander_nombre`) ; menu principal (`main`) |
+| Fonctions | Une fonction par tâche |
 | Base de données | Deux tables, clé primaire, clé étrangère, contrainte d'unicité |
 | Requêtes SQL | `INSERT`, `SELECT`, `JOIN`, `WHERE`, `ORDER BY` |
 
 ## Auteurs
 
+- KOUASSI Ithiel
 - KOUGBANDO Têvi David
-- *(à compléter)*
-- *(à compléter)*
-- *(à compléter)*
+- ALAGA Tete David
+- TCHAOU Nissi Emmanuella

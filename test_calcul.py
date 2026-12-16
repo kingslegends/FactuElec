@@ -17,7 +17,7 @@ CAS = [
 
 reussis = 0
 for consommation, attendu in CAS:
-    montant, details = calculer_facture(consommation)
+    montant = calculer_facture(consommation)
     if montant == attendu:
         print(f"OK      {consommation:>4} kWh -> {montant} F")
         reussis = reussis + 1
