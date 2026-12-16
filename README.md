@@ -133,6 +133,116 @@ Le fichier `factuelec.py` contient huit fonctions, lues dans cet ordre :
 7. **`voir_bilan`** : classe les clients d'un mois par consommation, avec les totaux.
 8. **`main`** : ouvre la connexion, affiche le menu et appelle la bonne fonction.
 
+## Guide : comprendre le programme pas à pas
+
+Cette partie explique le programme depuis le début, sans rien supposer. Lisez-la dans l'ordre.
+
+### 1. Ce que fait le programme
+
+FactuElec enregistre des clients, calcule leur facture d'électricité à partir de leur consommation en kWh, et garde tout dans une base de données MySQL. Il se pilote avec un menu, dans le terminal.
+
+### 2. Les mots utilisés dans le programme
+
+- **Variable** : une boîte qui garde une valeur. Par exemple, `conso = 250` range 250 dans la boîte `conso`.
+- **Fonction** : une recette qui a un nom. On l'appelle quand on en a besoin. Elle reçoit des informations (on les appelle les paramètres) et renvoie un résultat avec `return`. Exemple : `calculer_facture(250)` renvoie `23500`.
+- **Condition** : une question qui décide quoi faire. `if` (si), `elif` (sinon si), `else` (sinon).
+- **Boucle** : une action répétée. `while` veut dire « tant que ». `while True` tourne jusqu'à ce qu'on fasse `break` pour sortir.
+- **`input()`** : affiche un texte et attend que l'utilisateur tape quelque chose puis Entrée. Ce que l'utilisateur tape devient du texte dans une variable.
+- **`int()`** : transforme du texte en nombre entier. Par exemple, `int("250")` donne `250`.
+- **Base de données, table, SQL** : la base contient des tables (comme des feuilles de tableur). `SELECT` lit des lignes, `INSERT` ajoute une ligne. Le programme écrit ces ordres SQL dans son code.
+
+### 3. Le fichier `factuelec.py`, de haut en bas
+
+1. **Les premières lignes** : une description du programme, puis `import mysql.connector`. Cette ligne charge la bibliothèque qui permet à Python de parler à MySQL.
+2. **Les constantes** : `HOTE`, `UTILISATEUR`, `MOT_DE_PASSE`, `BASE`. Ce sont les informations de connexion. Elles ne changent pas pendant le programme.
+3. **Les fonctions** : huit fonctions, dans cet ordre, expliquées ci-dessous.
+4. **La fin du fichier** : `if __name__ == "__main__": main()`. Cette ligne dit : « quand on lance ce fichier, commence par la fonction `main` ».
+
+### 4. Les huit fonctions, une par une
+
+**`calculer_facture(conso)`**
+- Reçoit : une consommation en kWh (par exemple 250).
+- Renvoie : le montant à payer en francs.
+- Fonctionnement : trois cas. Si la consommation est jusqu'à 100 kWh, on multiplie par 70. Si elle est jusqu'à 200 kWh, on compte 100 × 70 pour la première tranche, puis le reste à 100 F. Au-delà de 200 kWh, on ajoute la dernière tranche à 130 F.
+- Exemple avec 250 kWh : 100 × 70 = 7 000, plus 100 × 100 = 10 000, plus 50 × 130 = 6 500, soit 23 500.
+
+**`demander_nombre(message)`**
+- Reçoit : un texte à afficher, par exemple « Consommation du mois en kWh : ».
+- Renvoie : un nombre entier.
+- Fonctionnement : elle demande une saisie. Si ce n'est pas un nombre (`isdigit()` teste si le texte ne contient que des chiffres), elle affiche un message et redemande. Tant que la réponse est fausse, la boucle `while True` continue.
+
+**`choisir_client(conn)`**
+- Reçoit : la connexion à la base (`conn`).
+- Renvoie : le numéro du client choisi, ou `0` pour annuler.
+- Fonctionnement : elle lit tous les clients dans la table `clients` (`SELECT ... ORDER BY id_client`, donc dans l'ordre des numéros), les affiche, puis demande un numéro. Elle vérifie que ce numéro est dans la liste des numéros valides.
+
+**`ajouter_client(conn)`**
+- Reçoit : la connexion.
+- Ne renvoie rien. Elle enregistre un nouveau client.
+- Fonctionnement : elle demande le nom (mis en majuscules), le prénom (première lettre en majuscule), puis le téléphone (8 chiffres, espaces retirés). Chaque saisie est redemandée tant qu'elle est fausse. Ensuite, `INSERT INTO clients` ajoute la ligne, `commit()` valide l'ajout dans la base.
+
+**`enregistrer_consommation(conn)`**
+- Reçoit : la connexion.
+- Fonctionnement, dans l'ordre :
+  1. appelle `choisir_client` pour obtenir le numéro du client ;
+  2. demande le mois, au format `AAAA-MM` ;
+  3. demande la consommation en kWh avec `demander_nombre` ;
+  4. calcule le montant avec `calculer_facture` ;
+  5. affiche le montant et demande une confirmation (`o` ou `n`) ;
+  6. si c'est `o`, ajoute la ligne dans la table `releves`. Si ce client a déjà une facture pour ce mois, la base refuse et le programme affiche « Une facture existe déjà ».
+
+**`voir_historique(conn)`**
+- Reçoit : la connexion.
+- Fonctionnement : elle choisit un client, lit toutes ses lignes dans `releves` (`WHERE id_client = ...`), les affiche mois par mois et calcule le total des kWh et des francs.
+
+**`voir_bilan(conn)`**
+- Reçoit : la connexion.
+- Fonctionnement : elle demande un mois, lit les factures de ce mois avec le nom des clients (`JOIN` relie les deux tables), les trie de la plus grande consommation à la plus petite (`ORDER BY ... DESC`), puis affiche le classement, le nombre de factures, la consommation totale, la moyenne et le total facturé.
+
+**`main()`**
+- Reçoit : rien.
+- Fonctionnement :
+  1. ouvre la connexion avec `mysql.connector.connect(...)` ; si elle échoue, elle affiche le message et s'arrête ;
+  2. affiche le menu et lit le choix ;
+  3. appelle la fonction correspondante : 1 pour `ajouter_client`, 2 pour `enregistrer_consommation`, 3 pour `voir_historique`, 4 pour `voir_bilan` ;
+  4. si le choix est `5`, elle sort de la boucle avec `break`, ferme la connexion et dit au revoir.
+
+### 5. Un parcours complet : enregistrer 250 kWh
+
+1. L'utilisateur tape `2` dans le menu. `main` appelle `enregistrer_consommation`.
+2. `choisir_client` affiche la liste des clients. L'utilisateur tape `6`.
+3. Le programme demande le mois. L'utilisateur tape `2026-12`.
+4. `demander_nombre` demande la consommation. L'utilisateur tape `250`.
+5. `calculer_facture(250)` renvoie `23500`. Le programme l'affiche.
+6. Le programme demande « Enregistrer cette facture ? ». L'utilisateur tape `o`.
+7. Le programme exécute `INSERT INTO releves ...` avec le client 6, le mois `2026-12`, 250 kWh et 23 500 F. La base enregistre la ligne.
+8. Le menu revient.
+
+### 6. Où l'utilisateur tape quelque chose
+
+| Fonction | Ce qui est demandé |
+|---|---|
+| `main` | Le choix du menu (1 à 5) |
+| `ajouter_client` | Nom, prénom, téléphone |
+| `choisir_client` (appelée par deux fonctions) | Le numéro du client, ou `0` |
+| `enregistrer_consommation` | Mois, consommation en kWh, confirmation `o` ou `n` |
+| `voir_historique` | Le numéro du client (via `choisir_client`) |
+| `voir_bilan` | Le mois |
+
+### 7. La base de données
+
+Le fichier `001_creation_base.sql` crée la base `factuelec` et deux tables :
+
+- **`clients`** : une ligne par client. Colonnes : `id_client` (numéro unique), `nom`, `prenom`, `telephone`.
+- **`releves`** : une ligne par facture. Colonnes : `id_releve`, `id_client` (le client concerné), `mois`, `consommation`, `montant`.
+
+Les deux tables sont reliées par `id_client`. La base refuse aussi un deuxième relevé pour le même client et le même mois. Cette règle est la contrainte d'unicité.
+
+### 8. Pour vérifier que tout marche
+
+1. `python test_calcul.py` : vérifie le calcul sans la base.
+2. `python factuelec.py` : lance le programme complet, MySQL démarré.
+
 ## Les notions du cours utilisées
 
 | Notion | Où on la trouve |
